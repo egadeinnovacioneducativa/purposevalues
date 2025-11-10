@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Top 3 - Priority Activity</title>
+    <!-- Cargar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Fuente Inter (similar a la de Google) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation; /* Evitar zoom en doble tap */
+        }
+        /* Estilo para los espacios vacíos */
+        .slot-content:empty::after {
+            content: 'Empty';
+            color: #6b7280; /* text-gray-500 */
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <!-- Contenedor principal de la actividad, optimizado para móvil vertical -->
+    <div id="game-container" class="max-w-md mx-auto h-screen flex flex-col p-4">
+
+        <!-- Logo de la Institución -->
+        <div class="flex justify-center mb-4">
+            <img src="https://fr.zone-secure.net/149562/1176467.png" 
+                 alt="Institution Logo" 
+                 class="h-16 bg-white p-2 rounded-lg"
+                 onerror="this.style.display='none';">
+        </div>
+
+        <!-- 1. Los Tres Lugares (Tu Top 3) -->
+        <div class="mb-4">
+            <h1 class="text-2xl font-bold text-center mb-3">Your Top 3</h1>
+            <div class="flex flex-col gap-2">
+                <!-- Slot 1 -->
+                <div id="slot-1" class="bg-gray-700 rounded-lg p-3 shadow-lg flex items-center justify-between transition-all duration-200">
+                    <span class="text-lg font-semibold text-yellow-300">1st</span>
+                    <span class="slot-content text-lg font-medium text-right"></span>
+                </div>
+                <!-- Slot 2 -->
+                <div id="slot-2" class="bg-gray-700 rounded-lg p-3 shadow-lg flex items-center justify-between transition-all duration-200">
+                    <span class="text-lg font-semibold text-gray-300">2nd</span>
+                    <span class="slot-content text-lg font-medium text-right"></span>
+                </div>
+                <!-- Slot 3 -->
+                <div id="slot-3" class="bg-gray-700 rounded-lg p-3 shadow-lg flex items-center justify-between transition-all duration-200">
+                    <span class="text-lg font-semibold text-yellow-600">3rd</span>
+                    <span class="slot-content text-lg font-medium text-right"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Área de la Tarjeta Actual -->
+        <div class="flex-grow flex flex-col items-center justify-center">
+            <div id="deck-info" class="text-gray-400 mb-2">Card 1 of 71</div>
+            <div id="current-card" class="bg-blue-600 w-4/5 h-48 rounded-xl shadow-2xl flex items-center justify-center p-4 transition-transform duration-300">
+                <span id="card-text" class="text-3xl font-bold text-center"></span>
+            </div>
+        </div>
+
+        <!-- 3. Controles -->
+        <div class="grid grid-cols-2 gap-3 p-2">
+            <button id="place-1" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg shadow-md active:scale-95 transition-all">
+                Place 1st
+            </button>
+            <button id="place-2" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg shadow-md active:scale-95 transition-all">
+                Place 2nd
+            </button>
+            <button id="place-3" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg shadow-md active:scale-95 transition-all">
+                Place 3rd
+            </button>
+            <button id="discard" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg shadow-md active:scale-95 transition-all" style="display: none;">
+                Discard
+            </button>
+        </div>
+    </div>
+
+    <!-- Pantalla Final (oculta por defecto) -->
+    <div id="end-screen" class="hidden fixed inset-0 bg-black bg-opacity-80 flex flex-col items-center justify-center p-8 text-center z-10">
+        <h2 class="text-3xl font-bold mb-6">These are your values:</h2>
+        <p class="text-xl mb-4">This is your final Top 3:</p>
+        <div class="flex flex-col gap-3 w-full max-w-xs">
+            <!-- Final Slot 1 -->
+            <div class="bg-gray-700 rounded-lg p-4 shadow-lg flex items-center">
+                <span class="text-xl font-semibold text-yellow-300 mr-4">1st</span>
+                <span id="final-1" class="text-xl font-medium"></span>
+            </div>
+            <!-- Final Slot 2 -->
+            <div class="bg-gray-700 rounded-lg p-4 shadow-lg flex items-center">
+                <span class="text-xl font-semibold text-gray-300 mr-4">2nd</span>
+                <span id="final-2" class="text-xl font-medium"></span>
+            </div>
+            <!-- Final Slot 3 -->
+            <div class="bg-gray-700 rounded-lg p-4 shadow-lg flex items-center">
+                <span class="text-xl font-semibold text-yellow-600 mr-4">3rd</span>
+                <span id="final-3" class="text-xl font-medium"></span>
+            </div>
+        </div>
+        <button id="restart-button" class="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg active:scale-95 transition-all">
+            Restart Activity
+        </button>
+    </div>
+
+    <script>
+        // Lista de 71 valores
+        const allValues = [
+            "Achievement", "Adventure", "Affiliation", "Aesthetics", "Autonomy",
+            "Balance", "Belonging", "Benevolence", "Boldness", "Challenge", "Change",
+            "Commitment", "Competitiveness", "Concern for Others", "Concern for the Environment",
+            "Confidence", "Conformity", "Courage", "Creativity", "Family", "Fame",
+            "Financial Prosperity", "Financial Security", "Friendship", "Generosity",
+            "Gratitude", "Health", "Health and Activity", "Hedonism", "Humility", "Humor",
+            "Independence", "Influence", "Integrity", "Intelligence", "Justice",
+            "Knowledge", "Love", "Love for Others", "Objective Analysis", "Openness",
+            "Optimism", "Order", "Persistence", "Physical Development", "Pleasure",
+            "Power", "Privacy", "Prudence", "Punctuality", "Recognition", "Responsibility",
+            "Security", "Self-Direction", "Self-Esteem", "Self-Improvement", "Skill",
+            "Spirituality", "Status", "Strength", "Teamwork", "Tradition", "Universalism",
+            "Wealth", "Wisdom"
+        ];
+
+        let deck = [];
+        let topSlots = [null, null, null]; // [Slot 1, Slot 2, Slot 3]
+        let currentCard = null;
+        let turn = 0;
+        const totalTurns = allValues.length;
+
+        // Elementos del DOM
+        const slotElements = [
+            document.querySelector('#slot-1 .slot-content'),
+            document.querySelector('#slot-2 .slot-content'),
+            document.querySelector('#slot-3 .slot-content')
+        ];
+        const cardText = document.getElementById('card-text');
+        const deckInfo = document.getElementById('deck-info');
+        const discardButton = document.getElementById('discard');
+        const placeButtons = [
+            document.getElementById('place-1'),
+            document.getElementById('place-2'),
+            document.getElementById('place-3')
+        ];
+        const endScreen = document.getElementById('end-screen');
+        const finalSlots = [
+            document.getElementById('final-1'),
+            document.getElementById('final-2'),
+            document.getElementById('final-3')
+        ];
+        const restartButton = document.getElementById('restart-button');
+        const currentCardElement = document.getElementById('current-card');
+
+        // Función para barajar el mazo (algoritmo Fisher-Yates)
+        function shuffleDeck(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Función para iniciar la actividad
+        function startActivity() {
+            deck = shuffleDeck([...allValues]);
+            topSlots = [null, null, null];
+            currentCard = null;
+            turn = 0;
+            endScreen.classList.add('hidden');
+            nextTurn();
+        }
+
+        // Función para avanzar al siguiente turno
+        function nextTurn() {
+            turn++;
+            if (deck.length === 0) {
+                endActivity();
+                return;
+            }
+
+            // Sacar nueva tarjeta
+            currentCard = deck.pop();
+            
+            // Actualizar UI
+            updateUI();
+
+            // Lógica del botón de descartar
+            if (turn >= 4) {
+                discardButton.style.display = 'block';
+            } else {
+                discardButton.style.display = 'none';
+            }
+            
+            // Animación de tarjeta
+            currentCardElement.classList.remove('scale-100');
+            currentCardElement.classList.add('scale-0');
+            setTimeout(() => {
+                cardText.textContent = currentCard;
+                currentCardElement.classList.remove('scale-0');
+                currentCardElement.classList.add('scale-100');
+            }, 150); // Pequeño delay para que se vea el efecto
+        }
+
+        // Función para actualizar la UI
+        function updateUI() {
+            // Actualizar los slots
+            topSlots.forEach((value, index) => {
+                slotElements[index].textContent = value || ''; // 'Vacío' es manejado por CSS
+            });
+
+            // Actualizar información del mazo
+            deckInfo.textContent = `Card ${turn} of ${totalTurns}`;
+        }
+
+        // Función para colocar una tarjeta
+        function placeCard(position) {
+            // position es 0, 1, o 2
+            const slotsFull = topSlots[0] !== null && topSlots[1] !== null && topSlots[2] !== null;
+            // La lógica de "desplazamiento" (que descarta) solo se usa si los 3 espacios están llenos O si ya pasamos el turno 3
+            const useShiftLogic = slotsFull || turn > 3;
+
+            if (position === 0) { // Colocar en 1ro
+                if (useShiftLogic) {
+                    // Lógica normal de desplazamiento y descarte
+                    topSlots[2] = topSlots[1];
+                    topSlots[1] = topSlots[0];
+                } else {
+                    // Lógica de "llenado" (sin descarte) para evitar el bug
+                    if (topSlots[0] !== null) { // Si el 1er espacio no está vacío
+                        if (topSlots[1] === null) topSlots[1] = topSlots[0]; // Mover 1 -> 2 si 2 está vacío
+                        else if (topSlots[2] === null) topSlots[2] = topSlots[0]; // Mover 1 -> 3 si 3 está vacío
+                    }
+                }
+                topSlots[0] = currentCard;
+            } else if (position === 1) { // Colocar en 2do
+                if (useShiftLogic) {
+                    // Lógica normal de desplazamiento y descarte
+                    topSlots[2] = topSlots[1];
+                } else {
+                    // Lógica de "llenado" (sin descarte) para evitar el bug
+                    if (topSlots[1] !== null) { // Si el 2do espacio no está vacío
+                        if (topSlots[2] === null) topSlots[2] = topSlots[1]; // Mover 2 -> 3 si 3 está vacío
+                    }
+                }
+                topSlots[1] = currentCard;
+            } else if (position === 2) { // Colocar en 3ro
+                // No se necesita lógica de desplazamiento, solo se coloca
+                topSlots[2] = currentCard;
+            }
+            
+            // Ir al siguiente turno
+            nextTurn();
+        }
+
+        // Función para descartar la tarjeta
+        function discardCard() {
+            // Simplemente no hacer nada con la tarjeta e ir al siguiente turno
+            nextTurn();
+        }
+
+        // Función para terminar la actividad
+        function endActivity() {
+            // Mostrar los resultados finales
+            topSlots.forEach((value, index) => {
+                finalSlots[index].textContent = value || 'Vacío';
+            });
+            // Mostrar la pantalla final
+            endScreen.classList.remove('hidden');
+        }
+
+        // Asignar Event Listeners
+        placeButtons[0].addEventListener('click', () => placeCard(0));
+        placeButtons[1].addEventListener('click', () => placeCard(1));
+        placeButtons[2].addEventListener('click', () => placeCard(2));
+        discardButton.addEventListener('click', discardCard);
+        restartButton.addEventListener('click', startActivity);
+
+        // Iniciar la actividad
+        document.addEventListener('DOMContentLoaded', startActivity);
+    </script>
+</body>
+</html>
